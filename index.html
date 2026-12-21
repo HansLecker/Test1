@@ -1,35 +1,167 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hello Hans</title>
-    <style>
-      body {
-        display: grid;
-        min-height: 100vh;
-        margin: 0;
-        place-items: center;
-        background: #f5f2ea;
-        color: #233a30;
-        font-family: Georgia, serif;
-      }
-
-      main {
-        padding: 1.5rem;
-        text-align: center;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(2.5rem, 10vw, 6rem);
-        font-weight: normal;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>Hello Hans</h1>
-    </main>
-  </body>
-</html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eisenpass · Der Grenzkrieg</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191e20;color:#fff0ca;font:15px system-ui;display:grid;place-items:center;min-height:100svh}
+main{width:min(100%,490px);padding:12px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2{font:bold 30px Georgia;margin:0;letter-spacing:1px}
+small{font:bold 11px system-ui;letter-spacing:2px;color:#edb86a}
+button{touch-action:manipulation;cursor:pointer;color:inherit;background:#303638;border:1px solid #625949;border-radius:8px;font:bold 15px system-ui;min-height:44px;padding:0 14px}
+button:active{transform:translateY(2px)}
+.row{margin:12px 0;font-weight:700;font-size:14px}
+#map{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #926642}
+svg{display:block;width:100%}
+.post{position:absolute;translate:-50% -50%;width:24%;height:22%;background:none;border:none;padding:0;display:grid;place-content:center;justify-items:center;gap:5px}
+.post b{display:grid;place-items:center;width:45px;height:45px;border:3px solid ivory;box-shadow:0 3px #442f26,0 5px 8px #45290077;border-radius:50%;background:var(--side);font:bold 21px Georgia;color:white}
+.post span{background:#382921ed;color:#fff1cf;font-size:12px;white-space:nowrap;padding:2px 6px;border-radius:4px}
+.selected b{outline:4px solid #ffbd25;outline-offset:2px}
+.target b{outline:3px dashed #fff;outline-offset:3px}
+#msg{min-height:48px;display:grid;align-content:center;margin:6px 0;font-size:14px}
+.gold{background:#ffc05b;color:#302115;border-color:#ffc05b;box-shadow:0 3px #98602e}
+footer button{flex:1;padding:0 4px}
+dialog{background:#222a2e;color:inherit;border:2px solid #bc8950;border-radius:15px;width:min(92%,400px);padding:22px;line-height:1.55}
+dialog::backdrop{background:#101010bd}
+dialog button{width:100%;margin-top:10px}
+#track{height:36px;border-radius:6px;position:relative;background:linear-gradient(90deg,#654235 35%,#72ac83 35% 65%,#654235 65%)}
+i{position:absolute;top:-4px;height:44px;width:5px;background:white;box-shadow:0 0 6px black}
+@media(min-width:740px) and (max-height:690px){main{width:min(720px,175svh);display:grid;grid-template-columns:55% 1fr;gap:12px}#map{align-self:center;grid-area:1/1/5/2}footer{flex-direction:column}footer button{width:100%}}
+</style>
+<main>
+<header><div><small>★ WESTBAHN · 1874</small><h1>EISENPASS</h1></div><button onclick="help()">Regeln</button></header>
+<div class="row"><span style="color:#81ccff" id="north"></span><small id="turn"></small><span style="color:#ff9076" id="south"></span></div>
+<div id="map"><svg viewBox="0 0 360 365" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="sand" width="43" height="37" patternUnits="userSpaceOnUse"><path d="M4 5h4m2 2h3m8 16h6m6-4h2" stroke="#985c32" opacity=".28"/></pattern>
+<g id="hill"><path fill="#ad5834" d="M0 39L10 22 13 6 30 5 35 26 45 39Z"/><path fill="#e68749" d="M0 39L10 22 13 6 26 6 22 24 28 39Z"/><path stroke="#ffe199" stroke-width="4" d="M12 6h18"/></g>
+<g id="cactus" stroke="#597044" fill="none" stroke-width="4" stroke-linecap="round"><path d="M0 0v-22M0-8Q-8-8-7-15M0-11Q7-11 6-18"/></g>
+</defs>
+<rect width="360" height="365" fill="#edc485"/>
+<path fill="#e5ae69" d="M0 0H360V89Q279 44 227 91T0 75ZM0 278Q90 223 160 278T360 247V365H0Z"/>
+<rect width="360" height="365" fill="url(#sand)"/>
+<path id="river" d="M-5 110Q75 96 114 120T240 115T370 125" fill="none" stroke="#fff0b0" stroke-width="20"/>
+<path d="M-5 110Q75 96 114 120T240 115T370 125" fill="none" stroke="#67afae" stroke-width="14"/>
+<use href="#hill" x="83" y="12"/><use href="#hill" x="218" y="206"/><use href="#hill" x="8" y="306"/><use href="#hill" x="287" y="5"/>
+<use href="#cactus" x="21" y="144"/><use href="#cactus" x="106" y="215"/><use href="#cactus" x="339" y="274"/><use href="#cactus" x="235" y="68"/><use href="#cactus" x="126" y="340"/>
+<g fill="none" stroke="#604634" stroke-width="5"><path id="rails" d="M51 74L180 45 309 74 288 182 309 290 180 317 51 290 72 182Z M72 182H288 M180 45V317" /></g>
+<use href="#rails" style="stroke:#ecd39b;stroke-dasharray:3 4"/>
+<g id="flags"></g></svg></div>
+<div id="msg" role="status"></div>
+<footer><button onclick="recruit()">+2 Truppen · 3 $</button><button class="gold" onclick="endTurn()">Zug beenden →</button></footer>
+</main>
+<dialog id="panel"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Kiefer','Fort Nord','Erzberg','Furt','Eisenpass','Salzsee','Mesa','Fort Süd','Ranch']
+const xy=[[51,74],[180,45],[309,74],[72,182],[180,182],[288,182],[51,290],[180,317],[309,290]]
+const near=i=>xy.map((_,j)=>j).filter(j=>Math.abs(j%3-i%3)+Math.abs(Math.floor(j/3)-Math.floor(i/3))===1)
+let side,n,sel,cash,round,actions,enemyCash,over,frame
+const count=s=>side.filter(x=>x===s).length
+function start(){
+ $('panel').close()
+ side=[1,1,1,0,0,0,-1,-1,-1]
+ n=[4,6,4,0,0,0,4,6,4]
+ round=1;sel=1;cash=enemyCash=3;actions=2;over=false
+ draw('Fort Nord ist ausgewählt. Tippe auf Eisenpass, um vorzurücken.')
+}
+function draw(message){
+ document.querySelectorAll('.post').forEach(b=>b.remove())
+ $('north').textContent='● Nord · '+count(1)+' Orte'
+ $('south').textContent=count(-1)+' Orte · Süd ●'
+ $('turn').textContent='RUNDE '+round
+ $('msg').textContent=cash+' $ · '+actions+' Aktionen — '+message
+ $('flags').innerHTML=''
+ xy.forEach(([x,y],i)=>{
+ const b=document.createElement('button')
+ const color=side[i]===1?'#216699':side[i]?'#b53727':'#796649'
+ if(i===1||i===7)$('flags').innerHTML+='<path stroke="#3d3228" stroke-width="2" d="M'+(x+17)+' '+y+'v-38"/><path fill="'+color+'" d="M'+(x+18)+' '+(y-38)+'l23 6-23 7Z"/>'
+ b.className='post '+(sel===i?'selected':actions&&near(sel).includes(i)?'target':'')
+ b.style.cssText='left:'+x/3.6+'%;top:'+(y+11)/3.65+'%;--side:'+color
+ b.innerHTML='<b>'+ (n[i]||'+')+'</b><span>'+names[i]+'</span>'
+ b.setAttribute('aria-label',names[i]+', '+['Süd','frei','Nord'][side[i]+1]+', '+n[i]+' Truppen')
+ b.onclick=()=>choose(i)
+ $('map').append(b)
+ })
+}
+function modal(html){
+ $('panel').innerHTML=html
+ if(!$('panel').open)$('panel').showModal()
+}
+function help(){
+ modal(`<h2>Fort Süd erobern</h2><p>Du spielst Blau. Halte mindestens fünf Orte, um Fort Süd anzugreifen. Die Zahlen zeigen die Truppen. Tippe auf einen blauen Ort und dann auf einen verbundenen freien oder roten Ort. Eine Wache bleibt zurück.</p><p>Pro Runde hast du zwei Aktionen. Für 3 $ verstärkst du den gewählten Ort um zwei Soldaten. Jeder Ort bringt am Rundenende 1 $.</p><p>Im Gefecht kostet jeder Treffer im grünen Bereich den Gegner zwei Soldaten. Bei einem Fehlschuss verlierst du einen. Danach zieht Rot automatisch. Verteidige Fort Nord!</p><button class="gold" onclick="$('panel').close()">Weiter</button><button onclick="start()">Neue Partie</button>`)
+}
+function ready(){
+ if(!actions)draw('Beende deinen Zug.')
+ return actions>0
+}
+function recruit(){
+ if(!ready())return
+ if(cash<3)return draw('Zu wenig Geld.')
+ cash-=3;n[sel]+=2;actions--;draw(names[sel]+' verstärkt.')
+}
+function choose(i){
+ if(side[i]===1){sel=i;return draw(names[i]+' ausgewählt.')}
+ if(!ready())return
+ if(i===7&&count(1)<5)return draw('Halte zuerst fünf Orte für den Angriff auf Fort Süd.')
+ if(!near(sel).includes(i))return draw('Wähle einen direkt verbundenen Ort.')
+ if(n[sel]<2)return draw('Die letzte Wache muss bleiben.')
+ actions--
+ if(side[i]===-1)return battle(i)
+ n[i]=n[sel]-1;n[sel]=1;side[i]=1;sel=i;draw(names[i]+' besetzt.')
+}
+function battle(i){
+ let a=n[sel]-1,pos=0
+ n[sel]=1
+ modal('<small>GEFECHT</small><h2>'+names[i]+'</h2><p id="score"></p><div id="track"><i id="bar"></i></div><p id="hint">Feuere, wenn der Strich im Grünen ist.</p><button class="gold" id="fire">Feuer!</button>')
+ const score=()=>$('score').textContent='Nord '+a+'  gegen  Süd '+n[i]
+ score()
+ let t=performance.now()
+ function tick(now){
+ pos=Math.abs(((Math.max(0,now-t))/850)%2-1)
+ $('bar').style.left=pos*98+'%'
+ frame=requestAnimationFrame(tick)
+ }
+ tick(t)
+ $('fire').onclick=()=>{
+ if(pos>=.35&&pos<=.65){n[i]=Math.max(0,n[i]-2);$('hint').textContent='Treffer!'}else{a--;$('hint').textContent='Daneben! Eine Einheit verloren.'}
+ score();t=performance.now();pos=1;$("bar").style.left="98%"
+ if(a&&n[i])return
+ cancelAnimationFrame(frame);$('panel').close()
+ if(a){side[i]=1;n[i]=a;sel=i}
+ draw(names[i]+(a?' erobert!':' hat standgehalten.'))
+ check()
+ }
+}
+function check(){
+ if(side[1]===1&&side[7]===-1)return false
+ over=true
+ modal('<h2>'+(side[7]===1?'Sieg! Fort Süd gehört dir.':'Fort Nord ist gefallen.')+'</h2><p>Runde '+round+'</p><button class="gold" onclick="start()">Noch einmal</button>')
+ return true
+}
+$('panel').oncancel=e=>{if(over||$('fire'))e.preventDefault()}
+function endTurn(){
+ let log=[]
+ for(let k=0;k<2;k++){
+ let moves=[]
+ side.forEach((s,i)=>{
+ if(s!==-1)return
+ for(let j of near(i))if(side[j]!==-1&&(j!==1||count(-1)>=5))moves.push({i,j,value:n[i]-1-n[j]+(j===1?10:0)+(j===4?1:0)})
+ })
+ moves.sort((a,b)=>b.value-a.value)
+ if(!moves.length)break
+ const {i,j}=moves[0]
+ if(n[i]-1<=n[j]&&enemyCash>=3){enemyCash-=3;n[i]+=2;log.push(names[i]+' verstärkt');continue}
+ if(n[i]<2)break
+ const left=n[i]-1-n[j]
+ n[i]=1
+ if(left>0){side[j]=-1;n[j]=left;log.push(names[j]+' besetzt')}
+ else{n[j]=Math.max(1,-left);log.push('bei '+names[j]+' gestoppt')}
+ if(side[sel]!==1)sel=1
+ if(check()){draw('Partie beendet.');return}
+ }
+ cash+=count(1);enemyCash+=count(-1);actions=2;round++
+ draw('Süd · '+(log.join(', ')||'gepasst')+'.')
+}
+start()
+</script></html>
