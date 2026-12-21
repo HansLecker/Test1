@@ -12,13 +12,36 @@ button{color:inherit;background:#293940;border:1px solid #577078;border-radius:6
 button.on{background:#ffcb73;color:#25241f;border-color:#ffe6a2}
 button:disabled{opacity:.5}nav{margin-top:6px}section{font-size:13px;margin-top:4px}section button{flex:none;padding:0 12px}
 dialog{background:#19272d;color:inherit;border:2px solid #dcb476;border-radius:10px;width:min(94%,400px);line-height:1.45;max-height:92svh}dialog::backdrop{background:#1119}dialog button{width:100%;margin-top:6px}h2{margin:0;font: bold 24px Georgia}
-@media(orientation:portrait){main{width:100%}header{letter-spacing:0}section{min-height:70px}nav button{padding:3px;font-size:12px}body:after{content:"Für ein größeres Schlachtfeld Handy quer halten";font-size:12px;color:#acc0c6}body{align-content:center}}
-@media(min-aspect-ratio: 15/10) and (max-height:550px){main{width:min(100%,calc(180svh + 60px));display:grid;grid-template-columns:1fr 132px;gap:6px}header{grid-column:1/3;height:26px}canvas{grid-row:2/4;align-self:center}nav,section{flex-direction:column;margin:0}nav button,section button{width:100%}section{font-size:12px;justify-content:center}section button{flex:none}}
+
+body{user-select:none;-webkit-user-select:none;align-content:center}
+main{width:min(100%,1040px,calc(180svh - 306px))}
+#pad,#action{touch-action:none;-webkit-touch-callout:none}
+#pad{width:104px;height:104px;background:radial-gradient(circle,#405861,#172427);border:2px solid #65808a;border-radius:50%;display:grid;place-items:center;position:relative}
+#pad:before{content:'▲';position:absolute;top:3px;color:#99b2b8;font-size:11px}
+#stick{width:44px;height:44px;border-radius:50%;background:#c9d6cb;box-shadow:0 4px #748783}
+#action{flex:none;width:108px;min-height:68px;background:#a64029;border:2px solid #f59569;border-radius:20px;font-size:16px}
+#action:active{background:#d56b33}
+#middle{flex:1;display:grid;gap:4px;text-align:center}
+section{gap:9px}#hint{min-height:32px;display:grid;place-items:center;color:#ffda90}
+nav button{padding:1px;font-size:13px}
+#pause{min-height:44px;font-size:13px}
+@media(orientation:portrait){main{width:100%}header{letter-spacing:0}section{flex-wrap:wrap}#middle{order:3;flex:0 0 100%}#action{width:38%}#pad{width:132px;height:132px}nav button{min-height:55px}section{margin:18px 6px}}
+@media(orientation:landscape) and (max-height:590px){
+ main{display:grid;width:min(100%,calc(180svh + 128px));grid-template-columns:104px 1fr 112px;grid-template-rows:28px 1fr;gap:5px}
+ header{grid-column:1/4;height:auto}
+ canvas{grid-area:2/2;align-self:center}
+ section{display:contents}
+ #pad{grid-area:2/1;align-self:end;margin-bottom:8px}
+ #middle{grid-area:2/1;align-self:start;font-size:12px}
+ #action{grid-area:2/3;align-self:end}
+ nav{grid-area:2/3;flex-direction:column;align-self:start;margin:0}
+ nav button{width:100%;min-height:clamp(44px,14svh,64px)}
+}
 </style>
 <main>
 <header><b id="blue"></b>BRÜCKENWACHT<b id="red"></b></header>
 <canvas width="540" height="300" aria-label="Nordstaaten links in Blau, Südstaaten rechts in Grau"></canvas>
-<nav></nav><section><span id="hint"></span><button id="pause">Pause &amp; Regeln</button></section>
+<nav></nav><section><div id="pad" aria-label="Steuerknüppel"><div id="stick"></div></div><div id="middle"><span id="hint"></span><button id="pause">Pause &amp; Regeln</button></div><button id="action"></button></section>
 </main><dialog></dialog>
 <script>
 const $=s=>document.querySelector(s),field=$('canvas'),c=field.getContext('2d'),box=$('dialog')
@@ -27,11 +50,11 @@ let army,shots,fx,time,selected,running,ended,notice,until
 const buttons=names.map((name,i)=>{
  let b=document.createElement('button')
  $('nav').append(b)
- b.onclick=()=>{selected=i;until=0;hud()}
+ b.onclick=()=>{select(i)}
  return b
 })
 function init(){
- army=[];shots=[];fx=[];time=0;running=ended=false;selected=2;until=0
+ resetInput();army=[];shots=[];fx=[];time=0;running=ended=false;selected=2;until=0
  for(let team of [0,1])for(let k=0;k<3;k++){
  let x=[130,85,49][k],hp=[120,90,68][k]
  army.push({team,k,x:team?540-x:x,y:[150,67,234][k],hp,max:hp,cd:team?4+k:0,face:team?-1:1})
@@ -47,11 +70,13 @@ function hud(){
  b.disabled=!a.hp;b.className=i===selected?'on':''
  b.innerHTML=names[i]+'<br>'+(a.hp?(i===2&&a.cd>0?a.cd.toFixed(1)+' s':Math.ceil(a.hp)+' ♥'):'verloren')
  })
- $('#hint').textContent=time<until?notice:!running?'Zum Start auf graue Truppen feuern.':selected===2?'Ziel antippen · Einschlag nach 1 Sekunde':'Zielort oder Gegner antippen · Angriff automatisch'
+ let a=army[selected],wait=a.k===2?a.cd:a.rest||0
+ $('#action').textContent=charging?'Loslassen':wait>0?wait.toFixed(1)+' s':['Salve','Ansturm','Halten zum Zielen'][selected]
+ $('#hint').textContent=time<until?notice:charging?'Loslassen zum Feuern':!running?'Links steuern · rechts angreifen':['Salve trifft bis zum gelben Ring','Ansturm zum Ziel oder nächsten Gegner','Hoch / runter zielen oder Feld antippen'][selected]
 }
 function menu(title){
- running=false
- box.innerHTML='<h2>'+title+'</h2>'+(ended?'Gefechtsdauer '+Math.floor(time)+' Sekunden':'<p>Du führst Blau. Besiege alle grauen Einheiten. Der erste Befehl startet die Schlacht.</p><p><strong>Infanterie</strong> schießt auf kurze Distanz. <strong>Kavallerie</strong> greift im Nahkampf an. Wähle eine Truppe und tippe auf Boden oder Gegner. Beide nutzen die Brücke.</p><p><strong>Kanone</strong> feuert auf den angetippten Punkt. Halte auf bewegliche Ziele vor. Rote Kreise warnen vor feindlichen Granaten.</p><button class="on">Weiter</button>')+'<button>Neue Schlacht</button>'
+ resetInput();running=false
+ box.innerHTML='<h2>'+title+'</h2>'+(ended?'Gefechtsdauer '+Math.floor(time)+' Sekunden':'<p>Besiege alle grauen Einheiten. Wähle Blau auf der Karte oder mit den Tasten 1–3. Steuere mit dem linken Stick oder Pfeiltasten. Ein Tipp auf Boden oder Gegner gibt einen Marsch- oder Angriffsbefehl. Tippe deine Einheit erneut an, um anzuhalten.</p><p>Infanterie und Reiter kämpfen selbstständig. Rechts oder mit Leertaste löst du eine zusätzliche Salve oder einen Ansturm aus. Reiter suchen beim Ansturm den nächsten Gegner, wenn kein Angriffsziel gewählt ist.</p><p>Kanone nach oben oder unten rollen. Halten und bei passender Reichweite loslassen oder direkt auf die Karte feuern. Weiche roten Kreisen aus.</p><button class="on">Weiter</button>')+'<button>Neue Schlacht</button>'
  box.lastElementChild.onclick=init
  if(!ended)box.querySelector('button').onclick=()=>{box.close();running=time>0||shots.length>0||army.some(a=>a.order);hud()}
  box.showModal()
@@ -61,23 +86,102 @@ $('#pause').onclick=()=>menu('Befehle')
 document.onvisibilitychange=()=>{if(document.hidden&&running)menu('Pause')}
 function fire(a,p){
  shots.push({team:a.team,x:p.x,y:p.y,sx:a.x,sy:a.y,t:0})
- a.cd=a.team?6:4.2
+ a.cd=a.team?7:3.6
  puff(a.x,a.y,9)
 }
-field.onclick=e=>{
+
+const pad=$('#pad'),act=$('#action')
+let dx=0,dy=0,charging=false,charge=0,pointer=null,keys=new Set()
+function neutral(){
+ dx=dy=0;pointer=null;$('#stick').style.transform=''
+}
+function resetInput(){neutral();keys.clear();charging=false}
+function select(i){
+ if(!army[i]?.hp)return
+ if(selected===i)army[i].order=null
+ resetInput();selected=i;until=0;hud()
+}
+function tip(text){notice=text;until=time+1.3}
+function steer(e){
+ if(pointer!==e.pointerId)return
+ const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ let f=Math.max(29,Math.hypot(x,y))
+ dx=x/f;dy=y/f
+ $('#stick').style.transform='translate('+dx*28+'px,'+dy*28+'px)'
+}
+pad.onpointerdown=e=>{
+ pointer=e.pointerId;pad.setPointerCapture(pointer);steer(e)
+}
+pad.onpointermove=steer
+pad.onlostpointercapture=pad.onpointercancel=pad.onpointerup=e=>{if(pointer===e.pointerId)neutral()}
+function aim(){return {x:90+420*(1-Math.abs(1-charge%2)),y:army[2].y}}
+function special(){
+ if(charging||ended||box.open)return
+ let a=army[selected],enemy=nearest(a,1)
+ if(!enemy||a.rest>0)return
+ until=0
+ if(selected===2){
+ if(a.cd)return tip('Kanone lädt')
+ charging=true;charge=0
+ }else if(selected===1){
+ a.order=a.order?.hp?a.order:enemy
+ a.dash=3.5;a.rest=7
+ }else{
+ let targets=army.filter(b=>b.team&&b.hp&&dist(a,b)<=135)
+ if(!targets.length)return tip('Gegner außer Reichweite')
+ for(let b of targets){fx.push({x:a.x,y:a.y,end:b,life:.24});hit(b,26)}
+ a.rest=5
+ }
+ running=true;hud()
+}
+function release(){
+ if(charging){charging=false;fire(army[2],aim());hud()}
+}
+act.onpointerdown=e=>{act.setPointerCapture(e.pointerId);special()}
+act.onpointerup=release
+act.onpointercancel=()=>charging=false
+window.onkeydown=e=>{
+ if(box.open||ended)return
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault()
+ if(e.repeat)return
+ if('123'.includes(e.key))select(+e.key-1)
+ if(e.code==='Space')special()
+ keys.add(e.code)
+}
+window.onkeyup=e=>{keys.delete(e.code);if(e.code==='Space')release()}
+window.onblur=()=>{resetInput();if(running)menu('Pause')}
+field.onpointerdown=e=>{
  if(ended)return
  let r=field.getBoundingClientRect(),p={x:(e.clientX-r.left)*540/r.width,y:(e.clientY-r.top)*300/r.height}
- let a=army[selected]
- if(!a.hp)return
+ let friend=nearest(p,0)
+ if(friend&&dist(p,friend)<24&&dist(p,friend)<=dist(p,nearest(p,1)))return select(army.indexOf(friend))
+ let a=army[selected],enemy=nearest(p,1)
+ if(!a.hp||charging)return
  running=true;until=0
  if(a.k===2){
- if(a.cd<=0)fire(a,p)
- else{notice='Kanone lädt nach …';until=time+.7}
+ if(!a.cd)fire(a,p)
+ else tip('Kanone lädt')
  }else{
- let enemy=nearest(p,1)
  a.order=enemy&&dist(p,enemy)<32?enemy:p
+ if(!a.order.hp){p.x=Math.max(22,Math.min(518,p.x));p.y=Math.max(41,Math.min(276,p.y))}
+ if(!a.order.hp&&p.x>222&&p.x<318)p.y=150
  }
  hud()
+}
+function manual(a,dt){
+ let x=dx+keys.has('ArrowRight')-keys.has('ArrowLeft'),y=dy+keys.has('ArrowDown')-keys.has('ArrowUp')
+ if(Math.hypot(x,y)<.12)return false
+ running=true;if(!a.dash)a.order=null
+ let speed=dt*[56,a.dash?125:92,60][a.k]/Math.max(1,Math.hypot(x,y))
+ let X=Math.min(518,Math.max(22,a.x+(a.k===2?0:x*speed))),Y=Math.min(276,Math.max(41,a.y+y*speed))
+ if(X>222&&X<318){
+ if(a.x<=222||a.x>=318){
+ if(Math.abs(Y-150)>16){X=a.x<=222?222:318;Y+=Math.sign(150-Y)*speed}
+ }else if(Math.abs(y)>.7&&Math.abs(x)<.2)X=a.x
+ if(X>222&&X<318)Y=Math.max(138,Math.min(162,Y))
+ }
+ a.x=X;a.y=Y;a.walk=true;if(x)a.face=Math.sign(x)
+ return true
 }
 function nearest(a,t){
  return army.filter(b=>b.team===t&&b.hp).sort((b,d)=>dist(a,b)-dist(a,d))[0]
@@ -93,19 +197,21 @@ function move(a,p,dt){
  else if((a.x<318&&x>=318)||(a.x>222&&x<=222)){x=x>=318?318:222;y=150}
  let d=Math.hypot(x-a.x,y-a.y)
  if(d<.1){a.x=x;a.y=y;return}
- let step=Math.min(1,dt*(a.k?51:24)/d)
+ let step=Math.min(1,dt*(a.team?(a.k?42:21):a.dash>0?125:a.k?74:42)/d)
  a.face=x<a.x?-1:1;a.x+=(x-a.x)*step;a.y+=(y-a.y)*step;a.walk=true
 }
 function hit(a,d){
  a.hp=Math.max(0,a.hp-d)
  puff(a.x,a.y,a.hp?4:20)
- if(!army[selected].hp)selected=Math.max(0,army.findIndex(b=>!b.team&&b.hp))
+ if(!army[selected].hp){resetInput();selected=Math.max(0,army.findIndex(b=>!b.team&&b.hp))}
 }
 function update(dt){
- time+=dt
+ time+=dt;if(charging)charge+=dt*.78
  for(let a of army){
  a.walk=false;a.cd=Math.max(0,a.cd-dt)
  if(!a.hp)continue
+ a.rest=Math.max(0,(a.rest||0)-dt);a.dash=Math.max(0,(a.dash||0)-dt)
+ let steering=a===army[selected]&&manual(a,dt)
  let foe=nearest(a,1-a.team)
  if(!foe)continue
  if(a.k===2){
@@ -115,13 +221,14 @@ function update(dt){
  if(a.order?.hp===0)a.order=null
  let target=a.team?(time>(a.k?6:1)?foe:null):a.order
  let range=a.k?28:99
- if(target?.hp)foe=target
- if(target&&(!target.hp||dist(a,target)>range*.94))move(a,target,dt)
- if(dist(a,foe)<=range&&!a.cd){
+ if(target?.hp&&!steering)foe=target
+ if(!steering&&target&&(!target.hp||dist(a,target)>range*.94))move(a,target,dt)
+ if(!target?.hp&&target&&dist(a,target)<1)a.order=null
+ if(dist(a,foe)<=range&&(!a.cd||a.dash>0)){
  a.face=foe.x>a.x?1:-1
  a.cd=a.k?.95:1.8
  fx.push({x:a.x,y:a.y,end:foe,life:.17})
- hit(foe,a.k?14:18)
+ hit(foe,a.dash>0?38:a.k?14:18);a.dash=0
  }
  }
  shots=shots.filter(s=>{
@@ -200,6 +307,12 @@ function render(){
  let y=(i*43+time*19)%300
  if(y<123||y>180)rect(270+13*Math.sin(y/38)+Math.sin(i)*12,y,2,6,'#81cace')
  }
+ let active=army[selected]
+ if(!selected){c.setLineDash([5,6]);ring(active.x,active.y,135,'#fff193aa');c.setLineDash([])}
+ if(charging){
+ let p=aim();line(active.x,active.y,p.x,p.y,'#fff3a1',2)
+ ring(p.x,p.y,41,'#ffe489');ring(p.x,p.y,6,'white')
+ }
  for(let a of army)if(a.hp&&a.order){
  c.setLineDash([3,5]);line(a.x,a.y,a.order.x,a.order.y,'#fff7b2');c.setLineDash([])
  ring(a.order.x,a.order.y,6,'#fff7b2')
@@ -216,6 +329,7 @@ function render(){
 }
 let last=0
 function loop(now){
+ if(!running&&!ended&&!box.open&&(Math.hypot(dx,dy)>.12||[...keys].some(k=>k.startsWith("Arrow"))))running=true
  if(running)update(Math.min(.05,(now-last)/1000))
  last=now;render();requestAnimationFrame(loop)
 }
