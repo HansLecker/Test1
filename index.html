@@ -1,167 +1,223 @@
 <!doctype html>
-<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eisenpass · Der Grenzkrieg</title>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brückenwacht · 1863</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#191e20;color:#fff0ca;font:15px system-ui;display:grid;place-items:center;min-height:100svh}
-main{width:min(100%,490px);padding:12px}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1,h2{font:bold 30px Georgia;margin:0;letter-spacing:1px}
-small{font:bold 11px system-ui;letter-spacing:2px;color:#edb86a}
-button{touch-action:manipulation;cursor:pointer;color:inherit;background:#303638;border:1px solid #625949;border-radius:8px;font:bold 15px system-ui;min-height:44px;padding:0 14px}
-button:active{transform:translateY(2px)}
-.row{margin:12px 0;font-weight:700;font-size:14px}
-#map{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #926642}
-svg{display:block;width:100%}
-.post{position:absolute;translate:-50% -50%;width:24%;height:22%;background:none;border:none;padding:0;display:grid;place-content:center;justify-items:center;gap:5px}
-.post b{display:grid;place-items:center;width:45px;height:45px;border:3px solid ivory;box-shadow:0 3px #442f26,0 5px 8px #45290077;border-radius:50%;background:var(--side);font:bold 21px Georgia;color:white}
-.post span{background:#382921ed;color:#fff1cf;font-size:12px;white-space:nowrap;padding:2px 6px;border-radius:4px}
-.selected b{outline:4px solid #ffbd25;outline-offset:2px}
-.target b{outline:3px dashed #fff;outline-offset:3px}
-#msg{min-height:48px;display:grid;align-content:center;margin:6px 0;font-size:14px}
-.gold{background:#ffc05b;color:#302115;border-color:#ffc05b;box-shadow:0 3px #98602e}
-footer button{flex:1;padding:0 4px}
-dialog{background:#222a2e;color:inherit;border:2px solid #bc8950;border-radius:15px;width:min(92%,400px);padding:22px;line-height:1.55}
-dialog::backdrop{background:#101010bd}
-dialog button{width:100%;margin-top:10px}
-#track{height:36px;border-radius:6px;position:relative;background:linear-gradient(90deg,#654235 35%,#72ac83 35% 65%,#654235 65%)}
-i{position:absolute;top:-4px;height:44px;width:5px;background:white;box-shadow:0 0 6px black}
-@media(min-width:740px) and (max-height:690px){main{width:min(720px,175svh);display:grid;grid-template-columns:55% 1fr;gap:12px}#map{align-self:center;grid-area:1/1/5/2}footer{flex-direction:column}footer button{width:100%}}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#151e22;color:#fff4d5;font:15px system-ui}
+main{width:min(100%,1080px,calc((100svh - 150px)*1.8));min-width:min(100%,360px);padding:5px}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:5px}
+header{height:39px;font:bold clamp(12px,2vw,18px) Georgia;letter-spacing:1px}
+b{color:#86caff}b:last-child{color:#ffb68f}
+canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:2px solid #bc9860}
+button{color:inherit;background:#293940;border:1px solid #577078;border-radius:6px;min-height:46px;font:bold 14px system-ui;cursor:pointer;touch-action:manipulation;flex:1}
+button.on{background:#ffcb73;color:#25241f;border-color:#ffe6a2}
+button:disabled{opacity:.5}nav{margin-top:6px}section{font-size:13px;margin-top:4px}section button{flex:none;padding:0 12px}
+dialog{background:#19272d;color:inherit;border:2px solid #dcb476;border-radius:10px;width:min(94%,400px);line-height:1.45;max-height:92svh}dialog::backdrop{background:#1119}dialog button{width:100%;margin-top:6px}h2{margin:0;font: bold 24px Georgia}
+@media(orientation:portrait){main{width:100%}header{letter-spacing:0}section{min-height:70px}nav button{padding:3px;font-size:12px}body:after{content:"Für ein größeres Schlachtfeld Handy quer halten";font-size:12px;color:#acc0c6}body{align-content:center}}
+@media(min-aspect-ratio: 15/10) and (max-height:550px){main{width:min(100%,calc(180svh + 60px));display:grid;grid-template-columns:1fr 132px;gap:6px}header{grid-column:1/3;height:26px}canvas{grid-row:2/4;align-self:center}nav,section{flex-direction:column;margin:0}nav button,section button{width:100%}section{font-size:12px;justify-content:center}section button{flex:none}}
 </style>
 <main>
-<header><div><small>★ WESTBAHN · 1874</small><h1>EISENPASS</h1></div><button onclick="help()">Regeln</button></header>
-<div class="row"><span style="color:#81ccff" id="north"></span><small id="turn"></small><span style="color:#ff9076" id="south"></span></div>
-<div id="map"><svg viewBox="0 0 360 365" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<pattern id="sand" width="43" height="37" patternUnits="userSpaceOnUse"><path d="M4 5h4m2 2h3m8 16h6m6-4h2" stroke="#985c32" opacity=".28"/></pattern>
-<g id="hill"><path fill="#ad5834" d="M0 39L10 22 13 6 30 5 35 26 45 39Z"/><path fill="#e68749" d="M0 39L10 22 13 6 26 6 22 24 28 39Z"/><path stroke="#ffe199" stroke-width="4" d="M12 6h18"/></g>
-<g id="cactus" stroke="#597044" fill="none" stroke-width="4" stroke-linecap="round"><path d="M0 0v-22M0-8Q-8-8-7-15M0-11Q7-11 6-18"/></g>
-</defs>
-<rect width="360" height="365" fill="#edc485"/>
-<path fill="#e5ae69" d="M0 0H360V89Q279 44 227 91T0 75ZM0 278Q90 223 160 278T360 247V365H0Z"/>
-<rect width="360" height="365" fill="url(#sand)"/>
-<path id="river" d="M-5 110Q75 96 114 120T240 115T370 125" fill="none" stroke="#fff0b0" stroke-width="20"/>
-<path d="M-5 110Q75 96 114 120T240 115T370 125" fill="none" stroke="#67afae" stroke-width="14"/>
-<use href="#hill" x="83" y="12"/><use href="#hill" x="218" y="206"/><use href="#hill" x="8" y="306"/><use href="#hill" x="287" y="5"/>
-<use href="#cactus" x="21" y="144"/><use href="#cactus" x="106" y="215"/><use href="#cactus" x="339" y="274"/><use href="#cactus" x="235" y="68"/><use href="#cactus" x="126" y="340"/>
-<g fill="none" stroke="#604634" stroke-width="5"><path id="rails" d="M51 74L180 45 309 74 288 182 309 290 180 317 51 290 72 182Z M72 182H288 M180 45V317" /></g>
-<use href="#rails" style="stroke:#ecd39b;stroke-dasharray:3 4"/>
-<g id="flags"></g></svg></div>
-<div id="msg" role="status"></div>
-<footer><button onclick="recruit()">+2 Truppen · 3 $</button><button class="gold" onclick="endTurn()">Zug beenden →</button></footer>
-</main>
-<dialog id="panel"></dialog>
+<header><b id="blue"></b>BRÜCKENWACHT<b id="red"></b></header>
+<canvas width="540" height="300" aria-label="Nordstaaten links in Blau, Südstaaten rechts in Grau"></canvas>
+<nav></nav><section><span id="hint"></span><button id="pause">Pause &amp; Regeln</button></section>
+</main><dialog></dialog>
 <script>
-const $=id=>document.getElementById(id)
-const names=['Kiefer','Fort Nord','Erzberg','Furt','Eisenpass','Salzsee','Mesa','Fort Süd','Ranch']
-const xy=[[51,74],[180,45],[309,74],[72,182],[180,182],[288,182],[51,290],[180,317],[309,290]]
-const near=i=>xy.map((_,j)=>j).filter(j=>Math.abs(j%3-i%3)+Math.abs(Math.floor(j/3)-Math.floor(i/3))===1)
-let side,n,sel,cash,round,actions,enemyCash,over,frame
-const count=s=>side.filter(x=>x===s).length
-function start(){
- $('panel').close()
- side=[1,1,1,0,0,0,-1,-1,-1]
- n=[4,6,4,0,0,0,4,6,4]
- round=1;sel=1;cash=enemyCash=3;actions=2;over=false
- draw('Fort Nord ist ausgewählt. Tippe auf Eisenpass, um vorzurücken.')
+const $=s=>document.querySelector(s),field=$('canvas'),c=field.getContext('2d'),box=$('dialog')
+const names=['Infanterie','Kavallerie','Kanone'],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+let army,shots,fx,time,selected,running,ended,notice,until
+const buttons=names.map((name,i)=>{
+ let b=document.createElement('button')
+ $('nav').append(b)
+ b.onclick=()=>{selected=i;until=0;hud()}
+ return b
+})
+function init(){
+ army=[];shots=[];fx=[];time=0;running=ended=false;selected=2;until=0
+ for(let team of [0,1])for(let k=0;k<3;k++){
+ let x=[130,85,49][k],hp=[120,90,68][k]
+ army.push({team,k,x:team?540-x:x,y:[150,67,234][k],hp,max:hp,cd:team?4+k:0,face:team?-1:1})
+ }
+ box.close();hud()
 }
-function draw(message){
- document.querySelectorAll('.post').forEach(b=>b.remove())
- $('north').textContent='● Nord · '+count(1)+' Orte'
- $('south').textContent=count(-1)+' Orte · Süd ●'
- $('turn').textContent='RUNDE '+round
- $('msg').textContent=cash+' $ · '+actions+' Aktionen — '+message
- $('flags').innerHTML=''
- xy.forEach(([x,y],i)=>{
- const b=document.createElement('button')
- const color=side[i]===1?'#216699':side[i]?'#b53727':'#796649'
- if(i===1||i===7)$('flags').innerHTML+='<path stroke="#3d3228" stroke-width="2" d="M'+(x+17)+' '+y+'v-38"/><path fill="'+color+'" d="M'+(x+18)+' '+(y-38)+'l23 6-23 7Z"/>'
- b.className='post '+(sel===i?'selected':actions&&near(sel).includes(i)?'target':'')
- b.style.cssText='left:'+x/3.6+'%;top:'+(y+11)/3.65+'%;--side:'+color
- b.innerHTML='<b>'+ (n[i]||'+')+'</b><span>'+names[i]+'</span>'
- b.setAttribute('aria-label',names[i]+', '+['Süd','frei','Nord'][side[i]+1]+', '+n[i]+' Truppen')
- b.onclick=()=>choose(i)
- $('map').append(b)
+function hud(){
+ const strength=t=>army.filter(a=>a.team===t).reduce((s,a)=>s+Math.ceil(a.hp),0)
+ $('#blue').textContent='NORD '+strength(0)
+ $('#red').textContent=strength(1)+' SÜD'
+ buttons.forEach((b,i)=>{
+ let a=army[i]
+ b.disabled=!a.hp;b.className=i===selected?'on':''
+ b.innerHTML=names[i]+'<br>'+(a.hp?(i===2&&a.cd>0?a.cd.toFixed(1)+' s':Math.ceil(a.hp)+' ♥'):'verloren')
  })
+ $('#hint').textContent=time<until?notice:!running?'Zum Start auf graue Truppen feuern.':selected===2?'Ziel antippen · Einschlag nach 1 Sekunde':'Zielort oder Gegner antippen · Angriff automatisch'
 }
-function modal(html){
- $('panel').innerHTML=html
- if(!$('panel').open)$('panel').showModal()
+function menu(title){
+ running=false
+ box.innerHTML='<h2>'+title+'</h2>'+(ended?'Gefechtsdauer '+Math.floor(time)+' Sekunden':'<p>Du führst Blau. Besiege alle grauen Einheiten. Der erste Befehl startet die Schlacht.</p><p><strong>Infanterie</strong> schießt auf kurze Distanz. <strong>Kavallerie</strong> greift im Nahkampf an. Wähle eine Truppe und tippe auf Boden oder Gegner. Beide nutzen die Brücke.</p><p><strong>Kanone</strong> feuert auf den angetippten Punkt. Halte auf bewegliche Ziele vor. Rote Kreise warnen vor feindlichen Granaten.</p><button class="on">Weiter</button>')+'<button>Neue Schlacht</button>'
+ box.lastElementChild.onclick=init
+ if(!ended)box.querySelector('button').onclick=()=>{box.close();running=time>0||shots.length>0||army.some(a=>a.order);hud()}
+ box.showModal()
 }
-function help(){
- modal(`<h2>Fort Süd erobern</h2><p>Du spielst Blau. Halte mindestens fünf Orte, um Fort Süd anzugreifen. Die Zahlen zeigen die Truppen. Tippe auf einen blauen Ort und dann auf einen verbundenen freien oder roten Ort. Eine Wache bleibt zurück.</p><p>Pro Runde hast du zwei Aktionen. Für 3 $ verstärkst du den gewählten Ort um zwei Soldaten. Jeder Ort bringt am Rundenende 1 $.</p><p>Im Gefecht kostet jeder Treffer im grünen Bereich den Gegner zwei Soldaten. Bei einem Fehlschuss verlierst du einen. Danach zieht Rot automatisch. Verteidige Fort Nord!</p><button class="gold" onclick="$('panel').close()">Weiter</button><button onclick="start()">Neue Partie</button>`)
+box.oncancel=e=>e.preventDefault()
+$('#pause').onclick=()=>menu('Befehle')
+document.onvisibilitychange=()=>{if(document.hidden&&running)menu('Pause')}
+function fire(a,p){
+ shots.push({team:a.team,x:p.x,y:p.y,sx:a.x,sy:a.y,t:0})
+ a.cd=a.team?6:4.2
+ puff(a.x,a.y,9)
 }
-function ready(){
- if(!actions)draw('Beende deinen Zug.')
- return actions>0
-}
-function recruit(){
- if(!ready())return
- if(cash<3)return draw('Zu wenig Geld.')
- cash-=3;n[sel]+=2;actions--;draw(names[sel]+' verstärkt.')
-}
-function choose(i){
- if(side[i]===1){sel=i;return draw(names[i]+' ausgewählt.')}
- if(!ready())return
- if(i===7&&count(1)<5)return draw('Halte zuerst fünf Orte für den Angriff auf Fort Süd.')
- if(!near(sel).includes(i))return draw('Wähle einen direkt verbundenen Ort.')
- if(n[sel]<2)return draw('Die letzte Wache muss bleiben.')
- actions--
- if(side[i]===-1)return battle(i)
- n[i]=n[sel]-1;n[sel]=1;side[i]=1;sel=i;draw(names[i]+' besetzt.')
-}
-function battle(i){
- let a=n[sel]-1,pos=0
- n[sel]=1
- modal('<small>GEFECHT</small><h2>'+names[i]+'</h2><p id="score"></p><div id="track"><i id="bar"></i></div><p id="hint">Feuere, wenn der Strich im Grünen ist.</p><button class="gold" id="fire">Feuer!</button>')
- const score=()=>$('score').textContent='Nord '+a+'  gegen  Süd '+n[i]
- score()
- let t=performance.now()
- function tick(now){
- pos=Math.abs(((Math.max(0,now-t))/850)%2-1)
- $('bar').style.left=pos*98+'%'
- frame=requestAnimationFrame(tick)
+field.onclick=e=>{
+ if(ended)return
+ let r=field.getBoundingClientRect(),p={x:(e.clientX-r.left)*540/r.width,y:(e.clientY-r.top)*300/r.height}
+ let a=army[selected]
+ if(!a.hp)return
+ running=true;until=0
+ if(a.k===2){
+ if(a.cd<=0)fire(a,p)
+ else{notice='Kanone lädt nach …';until=time+.7}
+ }else{
+ let enemy=nearest(p,1)
+ a.order=enemy&&dist(p,enemy)<32?enemy:p
  }
- tick(t)
- $('fire').onclick=()=>{
- if(pos>=.35&&pos<=.65){n[i]=Math.max(0,n[i]-2);$('hint').textContent='Treffer!'}else{a--;$('hint').textContent='Daneben! Eine Einheit verloren.'}
- score();t=performance.now();pos=1;$("bar").style.left="98%"
- if(a&&n[i])return
- cancelAnimationFrame(frame);$('panel').close()
- if(a){side[i]=1;n[i]=a;sel=i}
- draw(names[i]+(a?' erobert!':' hat standgehalten.'))
- check()
+ hud()
+}
+function nearest(a,t){
+ return army.filter(b=>b.team===t&&b.hp).sort((b,d)=>dist(a,b)-dist(a,d))[0]
+}
+function puff(x,y,num){
+ for(let i=0;i<num;i++)fx.push({x,y,vx:Math.random()*48-24,vy:-Math.random()*34,life:.6})
+}
+function move(a,p,dt){
+ let x=Math.max(22,Math.min(518,p.x)),y=Math.max(41,Math.min(276,p.y))
+ if(x>222&&x<318)y=150
+ if(a.x<=222&&x>222&&Math.abs(a.y-150)>1){x=222;y=150}
+ else if(a.x>=318&&x<318&&Math.abs(a.y-150)>1){x=318;y=150}
+ else if((a.x<318&&x>=318)||(a.x>222&&x<=222)){x=x>=318?318:222;y=150}
+ let d=Math.hypot(x-a.x,y-a.y)
+ if(d<.1){a.x=x;a.y=y;return}
+ let step=Math.min(1,dt*(a.k?51:24)/d)
+ a.face=x<a.x?-1:1;a.x+=(x-a.x)*step;a.y+=(y-a.y)*step;a.walk=true
+}
+function hit(a,d){
+ a.hp=Math.max(0,a.hp-d)
+ puff(a.x,a.y,a.hp?4:20)
+ if(!army[selected].hp)selected=Math.max(0,army.findIndex(b=>!b.team&&b.hp))
+}
+function update(dt){
+ time+=dt
+ for(let a of army){
+ a.walk=false;a.cd=Math.max(0,a.cd-dt)
+ if(!a.hp)continue
+ let foe=nearest(a,1-a.team)
+ if(!foe)continue
+ if(a.k===2){
+ if(a.team&&!a.cd)fire(a,{x:foe.x+Math.random()*40-20,y:foe.y+Math.random()*40-20})
+ continue
  }
-}
-function check(){
- if(side[1]===1&&side[7]===-1)return false
- over=true
- modal('<h2>'+(side[7]===1?'Sieg! Fort Süd gehört dir.':'Fort Nord ist gefallen.')+'</h2><p>Runde '+round+'</p><button class="gold" onclick="start()">Noch einmal</button>')
- return true
-}
-$('panel').oncancel=e=>{if(over||$('fire'))e.preventDefault()}
-function endTurn(){
- let log=[]
- for(let k=0;k<2;k++){
- let moves=[]
- side.forEach((s,i)=>{
- if(s!==-1)return
- for(let j of near(i))if(side[j]!==-1&&(j!==1||count(-1)>=5))moves.push({i,j,value:n[i]-1-n[j]+(j===1?10:0)+(j===4?1:0)})
+ if(a.order?.hp===0)a.order=null
+ let target=a.team?(time>(a.k?6:1)?foe:null):a.order
+ let range=a.k?28:99
+ if(target?.hp)foe=target
+ if(target&&(!target.hp||dist(a,target)>range*.94))move(a,target,dt)
+ if(dist(a,foe)<=range&&!a.cd){
+ a.face=foe.x>a.x?1:-1
+ a.cd=a.k?.95:1.8
+ fx.push({x:a.x,y:a.y,end:foe,life:.17})
+ hit(foe,a.k?14:18)
+ }
+ }
+ shots=shots.filter(s=>{
+ if((s.t+=dt)<1)return true
+ puff(s.x,s.y,27)
+ army.filter(a=>a.hp&&a.team!==s.team&&dist(s,a)<42).forEach(a=>hit(a,s.team?23:34))
+ return false
  })
- moves.sort((a,b)=>b.value-a.value)
- if(!moves.length)break
- const {i,j}=moves[0]
- if(n[i]-1<=n[j]&&enemyCash>=3){enemyCash-=3;n[i]+=2;log.push(names[i]+' verstärkt');continue}
- if(n[i]<2)break
- const left=n[i]-1-n[j]
- n[i]=1
- if(left>0){side[j]=-1;n[j]=left;log.push(names[j]+' besetzt')}
- else{n[j]=Math.max(1,-left);log.push('bei '+names[j]+' gestoppt')}
- if(side[sel]!==1)sel=1
- if(check()){draw('Partie beendet.');return}
- }
- cash+=count(1);enemyCash+=count(-1);actions=2;round++
- draw('Süd · '+(log.join(', ')||'gepasst')+'.')
+ fx=fx.filter(f=>(f.life-=dt)>0)
+ hud()
+ if(!nearest(army[0],0)||!nearest(army[0],1)){ended=true;menu(nearest(army[0],0)?'Sieg der Nordstaaten':'Sieg der Südstaaten')}
 }
-start()
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function line(x,y,X,Y,color,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function ring(x,y,r,color){c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=color;c.lineWidth=2;c.stroke()}
+let seed=48
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function terrain(){
+ rect(0,0,540,300,'#92b35e')
+ for(let i=0;i<1800;i++)rect(rand()*540,rand()*300,2+rand()*7,2,rand()<.5?'#84a855':'#a8c76d')
+ for(let x=0;x<540;x+=3){
+ let y=148+Math.sin(x/54)*9
+ rect(x,y-15-rand()*5,3,33+rand()*7,'#c6ba78')
+ rect(x,y-10,3,21,'#dfc689')
+ }
+ for(let y=0;y<300;y+=3){
+ let x=270+13*Math.sin(y/38)
+ ;['#719552','#ba965e','#f3d695','#93dacf','#48a9b5','#30889f'].forEach((col,i)=>rect(x-34+i*4,y,68-i*8,3,col))
+ }
+ for(let i=0;i<65;i++){
+ let x=rand()*540,y=rand()*35+(i%2?264:0)
+ if(Math.abs(x-270)<53)continue
+ rect(x-9,y,23,5,'#617e45');rect(x-2,y-9,5,12,'#765132')
+ for(let j=0;j<4;j++)rect(x-11+j*2,y-14-j*4,22-j*4,12,['#345941','#427343','#5a8b43','#79a044'][j])
+ }
+ rect(215,131,110,49,'#56412d')
+ for(let x=217;x<324;x+=7){rect(x,132,6,43,'#bb814b');rect(x,135,2,36,'#dfa661')}
+ for(let y of [127,170]){
+ rect(213,y,114,5,'#66412d');rect(213,y,114,2,'#eeae68')
+ for(let x=214;x<330;x+=18){rect(x,y-4,5,10,'#57392b');rect(x,y-4,5,3,'#ffca88')}
+ }
+}
+terrain()
+const bg=c.getImageData(0,0,540,300)
+function drawUnit(a){
+ let {x,y,k,team}=a,col=team?'#777984':'#255bbc',dark='#292531'
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(a.face,1)
+ if(a===army[selected]){c.save();c.scale(1,.72);ring(0,1,29,'#fff380');c.restore()}
+ if(k===2){
+ rect(-17,5,34,6,'#62623e');rect(-17,0,29,5,'#77452e')
+ rect(-10,-9,30,8,dark);rect(-9,-8,28,2,'#697078');rect(16,-11,5,11,dark)
+ ring(-5,3,7,dark);ring(-5,3,5,'#bd8246');rect(-7,1,4,4,dark)
+ }
+ for(let i=0;i<(k===0?8:k===1?3:1);i++){
+ c.save()
+ c.translate(k===0?i%2*14-11:k===1?(i%2?9:-9):-16,k===0?Math.floor(i/2)*10-11:k===1?i*14-10:9)
+ let step=a.walk?Math.round(Math.sin(time*16+i)*2):0
+ rect(-6,0,14,3,'#545534')
+ if(k===1){
+ rect(-11,-9,19,8,'#743e25');rect(5,-15,6,12,'#8f4e2a');rect(7,-14,8,6,'#ae6537')
+ rect(-14,-9,5,7,dark);rect(-9+step,-3,3,6,dark);rect(6-step,-3,3,6,dark)
+ c.translate(0,-8)
+ }
+ rect(-3+step,-4,2,5,dark);rect(1-step,-4,2,5,dark)
+ rect(-4,-10,8,7,dark);rect(-3,-10,6,6,col);rect(-2,-8,5,1,'#eee0ab')
+ rect(-3,-15,6,5,'#ffc585');rect(-4,-17,7,3,dark);rect(-3,-16,8,2,col)
+ if(k!==2)line(1,-6,12,k?-18:-8,k?'#fff5cd':dark,2)
+ c.restore()
+ }
+ c.restore()
+ rect(x-17,y-38,34,5,'#26262b');rect(x-16,y-37,32*a.hp/a.max,3,team?'#ff986e':'#64cfff')
+}
+function render(){
+ c.putImageData(bg,0,0)
+ for(let i=0;i<30;i++){
+ let y=(i*43+time*19)%300
+ if(y<123||y>180)rect(270+13*Math.sin(y/38)+Math.sin(i)*12,y,2,6,'#81cace')
+ }
+ for(let a of army)if(a.hp&&a.order){
+ c.setLineDash([3,5]);line(a.x,a.y,a.order.x,a.order.y,'#fff7b2');c.setLineDash([])
+ ring(a.order.x,a.order.y,6,'#fff7b2')
+ }
+ army.filter(a=>a.hp).sort((a,b)=>a.y-b.y).forEach(drawUnit)
+ for(let s of shots){
+ ring(s.x,s.y,42-25*s.t,s.team?'#e24527':'#ffed93')
+ rect(s.sx+(s.x-s.sx)*s.t-3,s.sy+(s.y-s.sy)*s.t-54*Math.sin(s.t*Math.PI),6,6,'#211d26')
+ }
+ for(let f of fx){
+ if(f.end)line(f.x,f.y,f.end.x,f.end.y,'#fffbb0',2)
+ else rect(f.x+f.vx*(.6-f.life),f.y+f.vy*(.6-f.life),5,5,f.life>.46?'#ffc333':'#eee6ccaa')
+ }
+}
+let last=0
+function loop(now){
+ if(running)update(Math.min(.05,(now-last)/1000))
+ last=now;render();requestAnimationFrame(loop)
+}
+init();loop(0)
 </script></html>
